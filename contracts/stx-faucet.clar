@@ -26,6 +26,7 @@
       (ratio (get-sbtc-to-stx-ratio))
     )
     (asserts! (is-eq sponsor faucet-provider) err-unauthorized)
+
     ;; send sbtc to faucet
     (try! (contract-call? 'SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-token
       transfer ratio tx-sender sponsor none
