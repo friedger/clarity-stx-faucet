@@ -24,6 +24,7 @@
   (let (
       (sponsor (unwrap! tx-sponsor? err-no-sponsor))
       (ratio (get-sbtc-to-stx-ratio))
+      (requester tx-sender)
     )
     (asserts! (is-eq sponsor faucet-provider) err-unauthorized)
     ;; send sbtc to faucet
@@ -31,9 +32,7 @@
       transfer ratio tx-sender sponsor none
     ))
     ;; send stx from faucet
-    (as-contract? ((with-stx one-stx))
-      (try! (stx-transfer? one-stx current-contract tx-sender))
-    )
+    (as-contract (stx-transfer? one-stx tx-sender requester))
   )
 )
 
@@ -72,10 +71,8 @@
 )
 
 (define-public (admin-sweep-faucet)
-  (let ((balance (stx-get-balance current-contract)))
+  (let ((balance (stx-get-balance (as-contract tx-sender))))
     (asserts! (is-eq tx-sender faucet-provider) err-unauthorized)
-    (as-contract? ((with-stx balance))
-      (try! (stx-transfer? balance current-contract faucet-provider))
-    )
+    (as-contract (stx-transfer? balance tx-sender faucet-provider))
   )
 )
